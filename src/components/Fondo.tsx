@@ -1,4 +1,5 @@
-// Halos de luz y esferitas/cubos de vidrio flotando (decorado, no se lee en voz alta).
+// Esferitas y cubos de vidrio flotando (decorado, no se lee en voz alta).
+// Los halos de luz viven en Escenario, pegados a las esquinas de la pantalla.
 type Pieza = { x: number; y: number; t: number; forma: "violeta" | "vidrio" | "cubo"; demora: number };
 
 const PIEZAS: Pieza[] = [
@@ -9,19 +10,9 @@ const PIEZAS: Pieza[] = [
   { x: 1860, y: 560, t: 30, forma: "violeta", demora: -5 },
 ];
 
-export function Fondo({ piezas = PIEZAS, quietos = false }: { piezas?: Pieza[]; quietos?: boolean }) {
+export function Fondo({ piezas = PIEZAS }: { piezas?: Pieza[] }) {
   return (
     <>
-      <div
-        aria-hidden
-        className={quietos ? "" : "deriva"}
-        style={{ position: "absolute", left: -260, bottom: -320, width: 980, height: 980, borderRadius: "50%", background: "radial-gradient(circle, var(--halo-azul) 0%, rgba(56,86,255,0) 65%)", pointerEvents: "none" }}
-      />
-      <div
-        aria-hidden
-        className={quietos ? "" : "deriva"}
-        style={{ position: "absolute", right: -240, top: -300, width: 1000, height: 1000, borderRadius: "50%", background: "radial-gradient(circle, var(--halo-violeta) 0%, rgba(112,92,230,0) 65%)", animationDelay: "-13s", pointerEvents: "none" }}
-      />
       {piezas.map((p, i) => (
         <div
           key={i}

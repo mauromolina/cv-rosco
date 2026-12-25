@@ -154,27 +154,28 @@ export default function Conductor() {
         })}
       </div>
 
-      <div className="vidrio" style={{ flex: 1, minHeight: 0, boxSizing: "border-box", padding: 20, borderRadius: 28, display: "flex", flexDirection: "column", gap: 14, overflowY: "auto" }}>
+      <div className="vidrio" style={{ flex: 1, minHeight: 0, boxSizing: "border-box", padding: "min(20px, 2.4dvh) 18px", borderRadius: 28, display: "flex", flexDirection: "column", gap: "min(14px, 1.6dvh)", overflowY: "auto" }}>
         {e.activo || e.definicion ? (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 0.9, letterSpacing: "-.04em" }}>{e.letra}</div>
+              <div style={{ fontSize: "min(84px, 9dvh)", fontWeight: 800, lineHeight: 0.9, letterSpacing: "-.04em" }}>{e.letra}</div>
               <div className="pildora" style={{ padding: "7px 14px", fontSize: 13, fontWeight: 700, letterSpacing: ".14em" }}>
                 {e.modo === "contiene" ? "CONTIENE" : "EMPIEZA CON"}
               </div>
             </div>
             <div style={{ fontSize: e.definicion.length > 140 ? 18 : 22, lineHeight: 1.35, fontWeight: 500 }}>{e.definicion}</div>
             {!e.activo && <div style={{ fontSize: 14, color: "var(--texto-tenue)" }}>{e.completo ? "Rosco completo." : e.tiempo <= 0 ? "Se terminó el tiempo." : "El reloj está parado: tocá ▶ para empezar el turno."}</div>}
-            <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
-              {mostrando && (
-                <div style={{ padding: "14px 16px", borderRadius: 18, background: "rgba(5,6,26,.55)", border: "1px dashed rgba(201,195,240,.5)" }}>
-                  <div style={{ fontSize: 12, fontWeight: 500, letterSpacing: ".26em", color: "var(--texto-suave)" }}>RESPUESTA</div>
-                  <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.02em" }}>{e.respuesta}</div>
-                </div>
-              )}
-              <button onClick={() => setOculta(mostrando ? claveLetra : null)} style={{ height: 48, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)", background: "transparent", color: "var(--texto)", fontSize: 16, fontWeight: 600 }}>
-                {mostrando ? "Ocultar respuesta" : "Ver respuesta"}
-              </button>
+            {/* La respuesta y su botón van en una sola caja, para que entre en celulares chicos. */}
+            <div style={{ marginTop: "auto", padding: "12px 12px 14px 16px", borderRadius: 18, background: "rgba(5,6,26,.55)", border: "1px dashed rgba(201,195,240,.5)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <div style={{ fontSize: 12, fontWeight: 500, letterSpacing: ".26em", color: "var(--texto-suave)" }}>RESPUESTA</div>
+                <button onClick={() => setOculta(mostrando ? claveLetra : null)} style={{ height: 34, padding: "0 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,.35)", background: "transparent", color: "var(--texto)", fontSize: 14, fontWeight: 600 }}>
+                  {mostrando ? "Ocultar" : "Ver"}
+                </button>
+              </div>
+              <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, marginTop: 2, color: mostrando ? "var(--texto)" : "var(--texto-tenue)" }}>
+                {mostrando ? e.respuesta : "• • • • •"}
+              </div>
             </div>
           </>
         ) : null}
@@ -195,7 +196,7 @@ export default function Conductor() {
             Incorrecta
           </BotonGrande>
         </div>
-        <BotonGrande onClick={() => mandar("pasa")} disabled={!puedeResponder} fondo="var(--pasa-fondo)" color="var(--pasa-texto)" alto={68}>
+        <BotonGrande onClick={() => mandar("pasa")} disabled={!puedeResponder} fondo="var(--pasa-fondo)" color="var(--pasa-texto)" alto="min(68px, 8.5dvh)">
           Pasapalabra
         </BotonGrande>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
@@ -234,7 +235,7 @@ function Pantalla({ children }: { children: React.ReactNode }) {
   );
 }
 
-function BotonGrande({ children, onClick, disabled, fondo, color, alto = 76 }: { children: React.ReactNode; onClick: () => void; disabled: boolean; fondo: string; color: string; alto?: number }) {
+function BotonGrande({ children, onClick, disabled, fondo, color, alto = "min(76px, 9.5dvh)" }: { children: React.ReactNode; onClick: () => void; disabled: boolean; fondo: string; color: string; alto?: number | string }) {
   return (
     <button
       onClick={onClick}
