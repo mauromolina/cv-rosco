@@ -56,6 +56,34 @@ function campana(c: AudioContext, frec: number, inicio: number, vol = 0.18, dur 
   tono(c, frec * 5.4, inicio, dur * 0.25, vol * 0.15);
 }
 
+/** Chicharra: dos ondas cuadradas apenas desafinadas, con filtro para que no lastime. */
+function chicharra(c: AudioContext, frec: number, inicio: number, dur: number, vol: number) {
+  const f = c.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = 1400;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.exponentialRampToValueAtTime(vol, inicio + 0.01);
+  g.gain.setValueAtTime(vol, inicio + dur - 0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+  f.connect(g).connect(c.destination);
+  [frec, frec * 1.012].forEach((fr) => {
+    const o = c.createOscillator();
+    o.type = "square";
+    o.frequency.value = fr;
+    o.connect(f);
+    o.start(inicio);
+    o.stop(inicio + dur + 0.05);
+  });
+}
+
+/** Nota de marimba: golpe corto, cálido, con un armónico agudo que se apaga enseguida. */
+function marimba(c: AudioContext, frec: number, inicio: number, vol: number) {
+  tono(c, frec, inicio, 0.35, vol, "sine");
+  tono(c, frec * 4, inicio, 0.06, vol * 0.25, "sine");
+  tono(c, frec * 0.5, inicio, 0.2, vol * 0.3, "triangle");
+}
+
 function soplido(c: AudioContext, inicio: number, dur: number, desde: number, hasta: number, vol: number) {
   const s = c.createBufferSource();
   s.buffer = bufferDeRuido(c);
@@ -83,20 +111,21 @@ export const sonidos = {
     campana(c, 1760, t + 0.09); // La 6
     campana(c, 2637, t + 0.18, 0.14); // Mi 7
   },
-  /** Incorrecta: golpe grave. */
+  /** Incorrecta: chicharra corta de dos notas que bajan (tipo programa de TV). */
   incorrecta() {
     const c = audio();
     if (!c) return;
     const t = c.currentTime;
-    tono(c, 120, t, 0.45, 0.5, "sine", 48);
-    tono(c, 62, t, 0.6, 0.35, "triangle", 40);
-    soplido(c, t, 0.12, 400, 120, 0.25);
+    chicharra(c, 233, t, 0.2, 0.16);
+    chicharra(c, 175, t + 0.2, 0.42, 0.16);
   },
-  /** Pasapalabra: whoosh. */
+  /** Pasapalabra: dos notas rápidas que suben, como "¡siguiente!". */
   pasa() {
     const c = audio();
     if (!c) return;
-    soplido(c, c.currentTime, 0.5, 350, 3200, 0.35);
+    const t = c.currentTime;
+    marimba(c, 784, t, 0.22); // Sol 5
+    marimba(c, 1175, t + 0.11, 0.2); // Re 6
   },
   /** Tic suave de los últimos 10 segundos. */
   tic() {

@@ -39,7 +39,6 @@ export function Marca({ tam = 56 }: { tam?: number }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ fontSize: tam, lineHeight: 0.95, letterSpacing: "-.045em" }}>
         <span style={{ fontWeight: 800 }}>JCV</span> <span style={{ fontWeight: 250 }}>Awards</span>
-        <span style={{ color: "var(--punto)", fontWeight: 800 }}>.</span>
       </div>
       <div className="antonio" style={{ fontSize: Math.round(tam * 0.46), letterSpacing: ".5em", color: "var(--texto-suave)" }}>
         ROSCO
