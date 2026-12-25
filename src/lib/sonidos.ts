@@ -56,20 +56,20 @@ function campana(c: AudioContext, frec: number, inicio: number, vol = 0.18, dur 
   tono(c, frec * 5.4, inicio, dur * 0.25, vol * 0.15);
 }
 
-/** Chicharra: dos ondas cuadradas apenas desafinadas, con filtro para que no lastime. */
-function chicharra(c: AudioContext, frec: number, inicio: number, dur: number, vol: number) {
+/** Chicharra: dos ondas apenas desafinadas (eso le da el "zumbido"), con filtro para que no lastime. */
+function chicharra(c: AudioContext, frec: number, inicio: number, dur: number, vol: number, tipo: OscillatorType = "square", corte = 1400) {
   const f = c.createBiquadFilter();
   f.type = "lowpass";
-  f.frequency.value = 1400;
+  f.frequency.value = corte;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, inicio);
   g.gain.exponentialRampToValueAtTime(vol, inicio + 0.01);
-  g.gain.setValueAtTime(vol, inicio + dur - 0.06);
+  g.gain.setValueAtTime(vol, inicio + dur - 0.08);
   g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
   f.connect(g).connect(c.destination);
-  [frec, frec * 1.012].forEach((fr) => {
+  [frec, frec * 1.015, frec * 2.003].forEach((fr) => {
     const o = c.createOscillator();
-    o.type = "square";
+    o.type = tipo;
     o.frequency.value = fr;
     o.connect(f);
     o.start(inicio);
@@ -77,11 +77,28 @@ function chicharra(c: AudioContext, frec: number, inicio: number, dur: number, v
   });
 }
 
-/** Nota de marimba: golpe corto, cálido, con un armónico agudo que se apaga enseguida. */
-function marimba(c: AudioContext, frec: number, inicio: number, vol: number) {
-  tono(c, frec, inicio, 0.35, vol, "sine");
-  tono(c, frec * 4, inicio, 0.06, vol * 0.25, "sine");
-  tono(c, frec * 0.5, inicio, 0.2, vol * 0.3, "triangle");
+/** Barrido: nota de sintetizador que se desliza hacia arriba, con un filtro que se va abriendo. */
+function barrido(c: AudioContext, desde: number, hasta: number, inicio: number, dur: number, vol: number) {
+  const f = c.createBiquadFilter();
+  f.type = "lowpass";
+  f.Q.value = 6;
+  f.frequency.setValueAtTime(600, inicio);
+  f.frequency.exponentialRampToValueAtTime(5000, inicio + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.exponentialRampToValueAtTime(vol, inicio + 0.02);
+  g.gain.setValueAtTime(vol, inicio + dur * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+  f.connect(g).connect(c.destination);
+  [1, 1.007].forEach((k) => {
+    const o = c.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(desde * k, inicio);
+    o.frequency.exponentialRampToValueAtTime(hasta * k, inicio + dur);
+    o.connect(f);
+    o.start(inicio);
+    o.stop(inicio + dur + 0.05);
+  });
 }
 
 function soplido(c: AudioContext, inicio: number, dur: number, desde: number, hasta: number, vol: number) {
@@ -111,21 +128,20 @@ export const sonidos = {
     campana(c, 1760, t + 0.09); // La 6
     campana(c, 2637, t + 0.18, 0.14); // Mi 7
   },
-  /** Incorrecta: chicharra corta de dos notas que bajan (tipo programa de TV). */
+  /** Incorrecta: chicharra grave y larga, estilo concurso de TV. */
   incorrecta() {
     const c = audio();
     if (!c) return;
     const t = c.currentTime;
-    chicharra(c, 233, t, 0.2, 0.16);
-    chicharra(c, 175, t + 0.2, 0.42, 0.16);
+    chicharra(c, 98, t, 0.75, 0.22, "sawtooth", 900);
   },
-  /** Pasapalabra: dos notas rápidas que suben, como "¡siguiente!". */
+  /** Pasapalabra: barrido de sintetizador que sube rápido y cierra con un brillo, estilo concurso de TV. */
   pasa() {
     const c = audio();
     if (!c) return;
     const t = c.currentTime;
-    marimba(c, 784, t, 0.22); // Sol 5
-    marimba(c, 1175, t + 0.11, 0.2); // Re 6
+    barrido(c, 330, 1320, t, 0.32, 0.12);
+    campana(c, 1760, t + 0.26, 0.12, 0.6);
   },
   /** Tic suave de los últimos 10 segundos. */
   tic() {
