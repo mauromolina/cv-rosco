@@ -83,14 +83,14 @@ export const sonidos = {
     campana(c, 1760, t + 0.09); // La 6
     campana(c, 2637, t + 0.18, 0.14); // Mi 7
   },
-  /** Incorrecta: golpe grave. */
+  /** Incorrecta: las mismas campanitas de vidrio que la correcta, pero bajando y desafinadas
+   *  (un salto de tritono, el intervalo que suena "mal"). */
   incorrecta() {
     const c = audio();
     if (!c) return;
     const t = c.currentTime;
-    tono(c, 120, t, 0.45, 0.5, "sine", 48);
-    tono(c, 62, t, 0.6, 0.35, "triangle", 40);
-    soplido(c, t, 0.12, 400, 120, 0.25);
+    campana(c, 1046.5, t, 0.17, 0.9); // Do 6
+    campana(c, 740, t + 0.13, 0.17, 1.1); // Fa# 5
   },
   /** Pasapalabra: whoosh. */
   pasa() {

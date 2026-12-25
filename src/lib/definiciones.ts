@@ -67,23 +67,38 @@ export function definicionDelArchivo(grupo: number, letra: string): Definicion |
   return { id: `archivo-${grupo}-${letra}`, letra, modo: q.contains ? "contiene" : "empieza", definicion: q.question, respuesta: q.answer, origen: "archivo" };
 }
 
-/** Elige las 26 definiciones para el rosco de un grupo y anota como usadas las del panel. */
-export function obtenerDefiniciones(grupo: number, letras: string[]): Record<string, Definicion> {
+/**
+ * Elige al azar las 26 definiciones para el rosco de un grupo, sin anotarlas todavía como usadas
+ * (así el conductor puede leer la primera antes de arrancar). `apartadas` son ids ya reservados
+ * para otros grupos, para que no se repitan.
+ */
+export function elegirDefiniciones(grupo: number, letras: string[], apartadas: Set<string> = new Set()): Record<string, Definicion> {
   const banco = leerBanco()?.lista ?? [];
   const usadas = leerUsadas();
   const elegidas: Record<string, Definicion> = {};
   for (const letra of letras) {
-    const opciones = banco.filter((d) => d.letra === letra && !usadas.has(d.id));
+    const opciones = banco.filter((d) => d.letra === letra && !usadas.has(d.id) && !apartadas.has(d.id));
     if (opciones.length) {
-      const d = opciones[Math.floor(Math.random() * opciones.length)];
-      usadas.add(d.id);
-      elegidas[letra] = d;
+      elegidas[letra] = opciones[Math.floor(Math.random() * opciones.length)];
     } else {
       const f = definicionDelArchivo(grupo, letra);
       if (f) elegidas[letra] = f;
     }
   }
+  return elegidas;
+}
+
+/** Anota como usadas esta noche las definiciones del panel que salieron en un rosco. */
+export function marcarUsadas(preguntas: Record<string, Definicion>) {
+  const usadas = leerUsadas();
+  Object.values(preguntas).forEach((d) => d.origen === "panel" && usadas.add(d.id));
   guardarUsadas(usadas);
+}
+
+/** Elige las 26 definiciones para el rosco de un grupo y anota como usadas las del panel. */
+export function obtenerDefiniciones(grupo: number, letras: string[]): Record<string, Definicion> {
+  const elegidas = elegirDefiniciones(grupo, letras);
+  marcarUsadas(elegidas);
   return elegidas;
 }
 

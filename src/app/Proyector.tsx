@@ -21,7 +21,7 @@ import {
   type EstadoGrupo,
   type EstadoLetra,
 } from "@/lib/juego";
-import { definicionDe, descargarDefiniciones, obtenerDefiniciones, type ResultadoDescarga } from "@/lib/definiciones";
+import { definicionDe, descargarDefiniciones, elegirDefiniciones, marcarUsadas, type Definicion, type ResultadoDescarga } from "@/lib/definiciones";
 import { codigoNuevo, conectar, type Conexion, type EstadoParaConductor, type Mensaje, type Orden } from "@/lib/conexion";
 import { setSilenciado, silenciado, sonidos } from "@/lib/sonidos";
 
@@ -99,6 +99,9 @@ export default function Proyector() {
     return s;
   });
   const avanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Definiciones reservadas para los grupos que todavía no arrancaron, así el conductor ya puede
+  // leer la primera antes de darle play. Se anotan como usadas recién cuando el grupo arranca.
+  const reservadasRef = useRef<Record<number, Record<string, Definicion>>>({});
   const conexionRef = useRef<Conexion | null>(null);
 
   /** Cambia el juego y deja la última versión a mano para el teclado y el conductor. */
@@ -110,13 +113,29 @@ export default function Proyector() {
   const cambiarGrupo = (j: Juego, id: number, g: EstadoGrupo): Juego => ({ ...j, grupos: { ...j.grupos, [id]: g } });
   const tiempoLimite = (id: number) => configRef.current.customTimeLimits[id] || TIEMPO_POR_DEFECTO;
 
+  /** Las definiciones de un grupo que todavía no arrancó (las reserva la primera vez que se piden). */
+  function reservar(id: number, g: EstadoGrupo) {
+    if (g.preguntas || tieneProgreso(g)) return g.preguntas;
+    const r = reservadasRef.current;
+    if (!r[id]) {
+      const apartadas = new Set(Object.entries(r).filter(([k]) => Number(k) !== id).flatMap(([, p]) => Object.values(p).map((d) => d.id)));
+      r[id] = elegirDefiniciones(id, ALFABETO, apartadas);
+    }
+    return r[id];
+  }
+
   // ---------- Acciones (las mismas reglas de siempre) ----------
   function iniciar() {
     const j = juegoRef.current;
     const g = j.grupos[j.seleccionado];
     if (g.isActive || g.isCompleted) return;
     // Al empezar el rosco de un grupo se eligen sus definiciones (una vez: si se reinicia, se eligen otras).
-    const preguntas = tieneProgreso(g) ? undefined : (g.preguntas ?? obtenerDefiniciones(j.seleccionado, ALFABETO));
+    let preguntas: Record<string, Definicion> | undefined;
+    if (!tieneProgreso(g)) {
+      preguntas = g.preguntas ?? reservar(j.seleccionado, g);
+      if (preguntas) marcarUsadas(preguntas);
+      delete reservadasRef.current[j.seleccionado];
+    }
     actualizar((x) => ({ ...cambiarGrupo(x, x.seleccionado, iniciarGrupo(g, tiempoLimite(x.seleccionado), preguntas)), pausado: false }));
   }
 
@@ -175,6 +194,7 @@ export default function Proyector() {
   function reiniciarGrupo() {
     const id = juegoRef.current.seleccionado;
     if (avanceRef.current) clearTimeout(avanceRef.current);
+    delete reservadasRef.current[id]; // si se reinicia, se eligen otras
     actualizar((x) => ({ ...cambiarGrupo(x, id, grupoNuevo(tiempoLimite(id))), pausado: false, historial: x.historial.filter((h) => h.grupo !== id) }));
   }
 
@@ -208,6 +228,7 @@ export default function Proyector() {
   function limpiarTodo() {
     if (avanceRef.current) clearTimeout(avanceRef.current);
     localStorage.removeItem("rosco-game-state");
+    reservadasRef.current = {};
     const grupos: Record<number, EstadoGrupo> = {};
     for (let i = 1; i <= MAX_GRUPOS; i++) grupos[i] = grupoNuevo(tiempoLimite(i));
     actualizar(() => ({ grupos, seleccionado: 1, pausado: false, historial: [], ganador: false }));
@@ -261,12 +282,17 @@ export default function Proyector() {
   }, [config]);
 
   // ---------- Definiciones del panel: se bajan al abrir ----------
+  // Con el banco nuevo, las reservas de los grupos que no arrancaron se vuelven a elegir.
+  const alBajar = (r: ResultadoDescarga) => {
+    reservadasRef.current = {};
+    setDescarga(r);
+  };
   const bajar = () => {
     setDescarga("bajando");
-    void descargarDefiniciones().then(setDescarga);
+    void descargarDefiniciones().then(alBajar);
   };
   useEffect(() => {
-    void descargarDefiniciones().then(setDescarga);
+    void descargarDefiniciones().then(alBajar);
   }, []);
 
   // ---------- Teclado (respaldo de siempre) ----------
@@ -307,7 +333,10 @@ export default function Proyector() {
   const estadoConductor = (j: Juego): EstadoParaConductor => {
     const id = j.seleccionado;
     const g = j.grupos[id];
-    const d = definicionDe(id, g.currentLetter, g.preguntas);
+    // Antes de arrancar el turno, el conductor ya ve la letra y la definición con las que va a empezar.
+    const espera = !g.isActive && !g.isCompleted && g.time > 0;
+    const letra = espera ? iniciarGrupo(g, tiempoLimite(id)).currentLetter : g.currentLetter;
+    const d = definicionDe(id, letra, espera ? reservar(id, g) : g.preguntas);
     const e = estadisticas(g);
     const activos = Array.from({ length: configRef.current.activeGroupsCount }, (_, i) => j.grupos[i + 1]);
     return {
@@ -318,7 +347,7 @@ export default function Proyector() {
       pausado: j.pausado,
       completo: g.isCompleted,
       letras: g.letterStates,
-      letra: g.currentLetter,
+      letra,
       modo: d?.modo ?? "empieza",
       definicion: d?.definicion ?? "",
       respuesta: d?.respuesta ?? "",
