@@ -89,8 +89,8 @@ export const sonidos = {
     const c = audio();
     if (!c) return;
     const t = c.currentTime;
-    campana(c, 1046.5, t, 0.17, 0.9); // Do 6
-    campana(c, 740, t + 0.13, 0.17, 1.1); // Fa# 5
+    campana(c, 523.25, t, 0.22, 0.9); // Do 5 (una octava más grave que antes)
+    campana(c, 370, t + 0.13, 0.24, 1.2); // Fa# 4
   },
   /** Pasapalabra: whoosh. */
   pasa() {
