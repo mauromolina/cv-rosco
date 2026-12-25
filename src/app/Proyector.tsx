@@ -93,7 +93,8 @@ export default function Proyector() {
   const [mudo, setMudo] = useState(silenciado);
   const [descarga, setDescarga] = useState<ResultadoDescarga | "bajando">("bajando");
   const [sala, setSala] = useState(() => {
-    const s = localStorage.getItem("rosco-sala") || codigoNuevo();
+    const guardada = localStorage.getItem("rosco-sala");
+    const s = guardada && /^[A-Z]{4}$/.test(guardada) ? guardada : codigoNuevo();
     localStorage.setItem("rosco-sala", s);
     return s;
   });

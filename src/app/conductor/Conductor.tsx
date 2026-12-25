@@ -74,7 +74,7 @@ export default function Conductor() {
             >
               <label style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 15, color: "var(--texto-suave)" }}>
                 Código (está en Configuración, en la compu del proyector)
-                <input className="campo" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder={sala ?? "ABC123"} autoCapitalize="characters" autoComplete="off" maxLength={8} style={{ fontSize: 26, fontWeight: 800, letterSpacing: ".18em", textAlign: "center" }} />
+                <input className="campo" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder={sala ?? "ABCD"} autoCapitalize="characters" autoComplete="off" maxLength={4} style={{ fontSize: 26, fontWeight: 800, letterSpacing: ".18em", textAlign: "center" }} />
               </label>
               <button className="boton boton-claro" style={{ minHeight: 52, fontSize: 17 }}>
                 {sala ? "Cambiar código" : "Conectar"}

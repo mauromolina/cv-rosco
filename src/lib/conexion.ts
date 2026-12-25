@@ -36,10 +36,10 @@ export type Mensaje = Cuerpo & { id: string };
 
 export const supabaseConfigurado = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
-/** Código de sala: 6 caracteres fáciles de dictar (sin 0/O ni 1/I). */
+/** Código de sala: 4 letras fáciles de dictar (sin I ni O, que se confunden con números). */
 export function codigoNuevo() {
-  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => letras[n % letras.length]).join("");
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  return Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => letras[n % letras.length]).join("");
 }
 
 export type Conexion = { enviar: (m: Cuerpo) => void; cerrar: () => void };
