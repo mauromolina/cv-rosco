@@ -50,6 +50,10 @@
   --vidrio-sombra-chica: 0 16px 40px rgba(20, 8, 60, 0.45);
   --brillo-activo: 0 0 40px rgba(167, 139, 250, 0.45);
 
+  /* Barra de desplazamiento */
+  --scroll: rgba(201, 195, 240, 0.28);
+  --scroll-hover: rgba(201, 195, 240, 0.5);
+
   /* Movimiento */
   --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -114,6 +118,26 @@ textarea:focus-visible {
   background: rgba(245, 243, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Barras de desplazamiento: finas, de vidrio, sin fondo (en toda la app) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-hover);
 }
 
 /* Esferitas y cubos de vidrio */
