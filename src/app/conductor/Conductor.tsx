@@ -23,7 +23,8 @@ export default function Conductor() {
   const [estado, setEstado] = useState<EstadoParaConductor | null>(null);
   const [ultimo, setUltimo] = useState(0);
   const [ahora, setAhora] = useState(() => Date.now());
-  const [verRespuesta, setVerRespuesta] = useState<string | null>(null);
+  // La respuesta se ve sola; si el conductor la oculta, queda oculta solo para esa letra.
+  const [oculta, setOculta] = useState<string | null>(null);
   const conexion = useRef<Conexion | null>(null);
 
   const recibir = useEffectEvent((m: Parameters<Parameters<typeof conectar>[1]>[0]) => {
@@ -94,7 +95,7 @@ export default function Conductor() {
   const e = estado;
   const puedeResponder = e.activo && !e.pausado;
   const claveLetra = `${e.grupoId}-${e.letra}`;
-  const mostrando = verRespuesta === claveLetra;
+  const mostrando = oculta !== claveLetra;
 
   return (
     <Pantalla>
@@ -171,7 +172,7 @@ export default function Conductor() {
                   <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-.02em" }}>{e.respuesta}</div>
                 </div>
               )}
-              <button onClick={() => setVerRespuesta(mostrando ? null : claveLetra)} style={{ height: 48, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)", background: "transparent", color: "var(--texto)", fontSize: 16, fontWeight: 600 }}>
+              <button onClick={() => setOculta(mostrando ? claveLetra : null)} style={{ height: 48, borderRadius: 999, border: "1px solid rgba(255,255,255,.35)", background: "transparent", color: "var(--texto)", fontSize: 16, fontWeight: 600 }}>
                 {mostrando ? "Ocultar respuesta" : "Ver respuesta"}
               </button>
             </div>
