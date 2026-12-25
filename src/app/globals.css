@@ -1,122 +1,277 @@
 @import "tailwindcss";
 
+/* =========================================================================
+   JCV Awards · Rosco — TODOS los colores y efectos viven acá.
+   Para cambiar la estética alcanza con tocar este bloque.
+   ========================================================================= */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Fondo: azul noche */
+  --fondo-1: #05061a;
+  --fondo-2: #0b1240;
+  --fondo-3: #1a0f45;
+  --fondo: linear-gradient(180deg, var(--fondo-1) 0%, var(--fondo-2) 55%, var(--fondo-3) 100%);
+  --halo-azul: rgba(56, 86, 255, 0.34);
+  --halo-violeta: rgba(112, 92, 230, 0.36);
+
+  /* Texto */
+  --texto: #f5f3ff;
+  --texto-suave: #c9c3f0;
+  --texto-tenue: #b9b3e6;
+  --punto: #4dd4e1; /* el único turquesa: el punto de "Awards." */
+  --calido: #fff1dd; /* destello del ganador */
+
+  /* Estados de las letras */
+  --ok: #2fcb83;
+  --ok-claro: #7befb6;
+  --ok-fondo: radial-gradient(circle at 35% 28%, #b8f7d6, #2fcb83 55%, #14895a);
+  --ok-texto: #03271a;
+  --mal: #f0506e;
+  --mal-claro: #ff9aac;
+  --mal-fondo: radial-gradient(circle at 35% 28%, #ffc2cd, #f0506e 55%, #b82445);
+  --mal-texto: #ffffff;
+  --pasa: #ffc24d;
+  --pasa-claro: #ffd37a;
+  --pasa-fondo: radial-gradient(circle at 35% 28%, #fff0c9, #ffc24d 55%, #d68b0f);
+  --pasa-texto: #2b1a00;
+  --libre-fondo: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08) 55%, rgba(124, 77, 255, 0.18));
+  --actual-fondo: radial-gradient(circle at 35% 28%, #ffffff, #e9e5ff 60%, #c9c3f0);
+  --actual-texto: #0b1240;
+  --pulso: rgba(167, 139, 250, 0.7);
+
+  /* Vidrio */
+  --vidrio: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  --vidrio-tenue: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  --vidrio-fuerte: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  --vidrio-borde: 1px solid rgba(255, 255, 255, 0.3);
+  --vidrio-borde-tenue: 1px solid rgba(255, 255, 255, 0.22);
+  --vidrio-desenfoque: blur(24px);
+  --vidrio-luz: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --vidrio-sombra: 0 24px 60px rgba(20, 8, 60, 0.55);
+  --vidrio-sombra-chica: 0 16px 40px rgba(20, 8, 60, 0.45);
+  --brillo-activo: 0 0 40px rgba(167, 139, 250, 0.45);
+
+  /* Movimiento */
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-nunito);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-antonio: var(--font-antonio);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-nunito), -apple-system, "SF Pro Rounded", "SF Rounded", ui-rounded, system-ui, sans-serif;
-  font-weight: 700;
+  margin: 0;
+  background: var(--fondo-1);
+  color: var(--texto);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Make all text elements bold by default */
-* {
-  font-weight: 700;
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
 }
 
-/* Override for specific elements that should remain normal weight if needed */
-code, pre {
+.fondo-noche {
+  background: var(--fondo);
+}
+.antonio {
+  font-family: var(--font-antonio), sans-serif;
   font-weight: 600;
 }
-
-/* Custom animations for CV Rosco */
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.9), 0 0 20px rgba(15, 88, 252, 0.8);
-  }
-  50% {
-    box-shadow: 0 0 0 15px rgba(255, 255, 255, 0), 0 0 40px rgba(15, 88, 252, 0.6);
-  }
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes bounce-in {
-  0% {
-    transform: scale(0);
-    opacity: 0;
+/* Placa de vidrio */
+.vidrio {
+  background: var(--vidrio);
+  border: var(--vidrio-borde);
+  box-shadow: var(--vidrio-luz), var(--vidrio-sombra);
+  backdrop-filter: var(--vidrio-desenfoque);
+  -webkit-backdrop-filter: var(--vidrio-desenfoque);
+}
+.vidrio-tenue {
+  background: var(--vidrio-tenue);
+  border: var(--vidrio-borde-tenue);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--vidrio-sombra-chica);
+  backdrop-filter: var(--vidrio-desenfoque);
+  -webkit-backdrop-filter: var(--vidrio-desenfoque);
+}
+.pildora {
+  border-radius: 999px;
+  background: rgba(245, 243, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Esferitas y cubos de vidrio */
+.esfera-violeta {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9), rgba(156, 140, 242, 0.75) 45%, rgba(60, 40, 160, 0.6));
+  box-shadow: 0 0 24px rgba(156, 140, 242, 0.6);
+}
+.esfera-vidrio {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 60%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.cubo-vidrio {
+  border-radius: 25%;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Campos (panel, configuración) */
+.campo {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(5, 6, 26, 0.55);
+  color: var(--texto);
+  font-size: 16px;
+  font-family: inherit;
+}
+.campo::placeholder {
+  color: rgba(201, 195, 240, 0.6);
+}
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.2s var(--suave), transform 0.2s var(--suave);
+}
+.boton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+.boton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.boton:disabled {
+  opacity: 0.45;
+}
+.boton-claro {
+  background: var(--texto);
+  color: var(--actual-texto);
+  border-color: #fff;
+}
+.boton-claro:hover:not(:disabled) {
+  background: #fff;
+}
+.boton-peligro {
+  border-color: rgba(255, 154, 172, 0.6);
+  color: var(--mal-claro);
+}
+
+/* ---------- Movimiento (todo suave) ---------- */
+@keyframes flota {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
   }
   50% {
-    transform: scale(1.1);
+    transform: translateY(-18px) rotate(12deg);
+  }
+}
+@keyframes late {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 195, 240, 0.55), 0 0 40px var(--pulso);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(201, 195, 240, 0), 0 0 60px rgba(167, 139, 250, 0.9);
+  }
+}
+@keyframes deriva {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(40px, -30px);
+  }
+}
+@keyframes brillo {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes marca {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
   }
   100% {
     transform: scale(1);
-    opacity: 1;
   }
 }
 
-@keyframes slide-in-up {
-  0% {
-    transform: translateY(100%);
-    opacity: 0;
+.flota {
+  animation: flota 9s ease-in-out infinite;
+}
+.late {
+  animation: late 1.8s ease-in-out infinite;
+}
+.deriva {
+  animation: deriva 26s ease-in-out infinite;
+}
+.brillo {
+  animation: brillo 4s ease-in-out infinite;
+}
+.aparece {
+  animation: aparece 0.45s var(--suave) both;
+}
+.marca {
+  animation: marca 0.5s var(--suave);
+}
+.esfera-letra {
+  transition: background 0.4s var(--suave), color 0.4s var(--suave), width 0.4s var(--suave), height 0.4s var(--suave), margin 0.4s var(--suave), font-size 0.4s var(--suave);
+}
+
+/* Reducir movimiento: se apagan las animaciones y transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 1.5s infinite;
-}
-
-.animate-bounce-in {
-  animation: bounce-in 0.5s ease-out;
-}
-
-.animate-slide-in-up {
-  animation: slide-in-up 0.3s ease-out;
-}
-
-.animate-shake {
-  animation: shake 0.5s ease-in-out;
-}
-
-/* Smooth transitions for all interactive elements */
-.transition-all-smooth {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Game show style gradients */
-.gradient-game-show {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.gradient-success {
-  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.gradient-error {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
-}
-
-.gradient-warning {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 }

@@ -1,207 +1,68 @@
-# CV Rosco - Juego Bíblico Estilo Pasapalabra
+# Rosco · JCV Awards
 
-Una aplicación web demo jugable estilo Pasapalabra (rosco A–Z) construida con Next.js, TypeScript y TailwindCSS. La aplicación presenta 4 roscos distintos con temática bíblica, cada uno con 26 preguntas correspondientes a las letras del alfabeto.
+El rosco tipo pasapalabra de los Jóvenes de Cristo Viviente, con la estética de vidrio de los JCV Awards.
+Se publica solo en cv-rosco.vercel.app desde `main`.
 
-## 🎯 Características Principales
+| Página | Para qué |
+|---|---|
+| `/` | El proyector (16:9). Es el "dueño" del juego: el reloj y el estado viven en esa compu. |
+| `/conductor` | El celular (o segunda ventana) del que conduce: maneja el juego y ve la respuesta. |
+| `/admin` | Panel de definiciones, con contraseña. |
 
-- **4 Roscos Temáticos**: Personajes del AT, Personajes del NT, Lugares Bíblicos, y Conceptos Bíblicos
-- **26 Preguntas por Rosco**: Una pregunta por cada letra del alfabeto (A-Z)
-- **Timer Real**: Cuenta regresiva configurable con persistencia
-- **Modo Demo**: Para probar fácilmente sin validación estricta
-- **Persistencia Local**: Todo el progreso se guarda en localStorage
-- **Responsive**: Optimizado para móvil y desktop
-- **Animaciones**: Transiciones suaves y feedback visual
+## Teclas (en el proyector)
 
-## 🚀 Cómo ejecutar
+| Tecla | Qué hace |
+|---|---|
+| `1` / `2` / `3` | Correcta / Incorrecta / Pasapalabra |
+| Espacio | Empezar o pausar |
+| Borrar (⌫) | Deshacer la última respuesta |
+| `Shift + Q` | Reiniciar el grupo |
+| `G` | Mostrar / ocultar el ganador |
+| `M` | Silenciar / activar el sonido |
+| `F` | Pantalla completa |
 
-### Instalación
+Las reglas son las mismas del año pasado (`src/lib/juego.ts`). El ganador es el de más correctas; si empatan, el de menos incorrectas; después, el de más tiempo de sobra.
+
+## La noche del evento
+
+1. En la compu del proyector, entrá a `/admin` con la contraseña (así el juego puede bajar las definiciones nuevas) y después a `/`.
+2. El rosco baja las definiciones activas y las guarda en esa compu: si se corta el Wi-Fi, sigue andando.
+3. Conductor:
+   - **Con Wi-Fi:** en el celular, `/conductor` y el código que aparece en Configuración (no se muestra en el proyector).
+   - **Sin Wi-Fi (plan B):** en la misma compu, `/conductor` en otra **ventana** (no pestaña) y se conecta sola. El proyector tiene que quedar en una ventana visible para que el reloj no se frene.
+   - Las teclas siguen andando siempre.
+4. Antes de la segunda noche: Configuración → **Empezar noche nueva** (olvida qué definiciones ya salieron).
+
+## Definiciones
+
+- Se cargan en `/admin`: una por una o pegando renglones `letra · modo · definición · respuesta` (modo: `empieza` o `contiene`).
+- Al empezar el rosco de cada grupo, para cada letra se elige al azar una definición activa que no haya salido esa noche. Si no hay, se usa la del archivo fijo `src/data/biblical-roscos.ts` (las del año pasado).
+- Todo pasa por `obtenerDefiniciones()` en `src/lib/definiciones.ts`.
+
+## Variables de entorno (Vercel → Settings → Environment Variables)
+
+| Variable | Qué es |
+|---|---|
+| `JCV_DATABASE_URL` | La dirección de la base Postgres del proyecto Supabase `jcv-awards` (la misma de la votación). La tabla `rosco_definiciones` se crea sola. |
+| `JCV_PANEL_CLAVE` | La contraseña del panel. |
+| `NEXT_PUBLIC_SUPABASE_URL` | La URL del proyecto Supabase (para el celular del conductor). |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | La clave pública ("anon") del proyecto Supabase. |
+| `JCV_SECRETO` | Opcional. Si no está, se arma a partir de la contraseña del panel. |
+
+Nunca subas estos valores al repo (los `.env*` ya están ignorados). Sin base, el juego funciona igual con el archivo fijo; sin las variables de Supabase, el conductor funciona solo en otra ventana de la misma compu.
+
+## Colores y efectos
+
+Todos en el primer bloque de `src/app/globals.css` (variables CSS). Con "reducir movimiento" activado en la compu, se apagan las animaciones.
+
+## Sonidos
+
+Se generan en el navegador (Web Audio): no hay archivos de audio ni licencias. Están en `src/lib/sonidos.ts`.
+
+## Probar en la compu
 
 ```bash
-# Clonar o descargar el proyecto
-cd cv-rosco
-
-# Instalar dependencias
-npm install
-
-# Ejecutar en desarrollo
 npm run dev
-
-# Construir para producción
-npm run build
-
-# Ejecutar en producción
-npm start
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
-
-## 🎮 Cómo jugar
-
-### Reglas básicas
-1. **26 preguntas**: Una por cada letra del alfabeto
-2. **Responder o Pasapalabra**: Escribe tu respuesta o presiona "Pasapalabra"
-3. **Tiempo límite**: 120 segundos por rosco (configurable en modo demo)
-4. **Estados de letras**:
-   - 🔵 Azul: Pendiente
-   - 🟡 Amarillo: Pasapalabra
-   - 🟢 Verde: Correcta
-   - 🔴 Rojo: Incorrecta
-
-### Navegación de páginas
-- **Home** (`/`): Selección de rosco
-- **Juego** (`/game/[roscoId]`): Gameplay principal
-- **Resultados** (`/results/[roscoId]`): Resultado final del rosco
-
-### Modo Demo
-- Activar con `?demo=1` en la URL
-- Habilita botones "Marcar Correcta/Incorrecta"
-- Controles de pausa/reanudación del timer
-- Ideal para probar sin responder preguntas
-
-## 🏗️ Arquitectura Técnica
-
-### Stack tecnológico
-- **Framework**: Next.js 14+ con App Router
-- **Lenguaje**: TypeScript
-- **Estilos**: TailwindCSS con animaciones custom
-- **Estado**: Zustand con persistencia automática
-- **Sin Backend**: Todo funciona con mock data local
-
-### Estructura del proyecto
-```
-src/
-├── app/                    # App Router de Next.js
-│   ├── game/[roscoId]/    # Página del juego
-│   ├── results/[roscoId]/ # Página de resultados
-│   └── page.tsx           # Home page
-├── components/            # Componentes React
-│   ├── Rosco.tsx         # Rosco circular A-Z
-│   ├── LetterNode.tsx    # Nodo individual de letra
-│   ├── Timer.tsx         # Temporizador con cuenta regresiva
-│   ├── QuestionPanel.tsx # Panel de pregunta e input
-│   └── ProgressIndicator.tsx # Indicador de progreso
-├── hooks/                # Custom hooks
-│   ├── useGameEngine.ts  # Lógica principal del juego
-│   └── useTimer.ts       # Gestión del temporizador
-├── store/                # Estado global con Zustand
-│   └── game-store.ts     # Store principal del juego
-├── mocks/                # Datos de prueba
-│   └── roscos.ts         # 4 roscos con 26 preguntas c/u
-├── types/                # Definiciones TypeScript
-│   └── index.ts          # Tipos del dominio
-└── utils/                # Utilidades
-    └── cn.ts             # Combinación de clases CSS
-```
-
-## 💾 Persistencia de datos
-
-Los datos se guardan automáticamente en localStorage:
-
-- **Estado de cada letra**: default, pass, correct, wrong
-- **Letra actual**: Índice de pregunta activa
-- **Respuestas del usuario**: Texto ingresado para cada letra
-- **Tiempo restante**: Para reanudar juegos
-- **Historial de resultados**: Para mostrar en la página de resultados
-
-## 🎛️ Controles disponibles
-
-### En el juego
-- **Escribir respuesta + Enter/Enviar**: Validar respuesta
-- **Botón Pasapalabra**: Marcar como "pass" y continuar
-- **Modo Demo**: Botones "Marcar Correcta/Incorrecta"
-
-### En modo demo
-- **Pausar/Reanudar**: Control manual del timer
-- **Reiniciar Tiempo**: Resetear a 120 segundos
-- **Switch Demo**: Alternar entre validación automática y manual
-
-### Gestión de roscos
-- **Reset Rosco**: Limpiar progreso de un rosco específico
-- **Reset Todo**: Limpiar todos los roscos (botón en Home)
-
-## 📱 Responsive Design
-
-- **Mobile First**: Diseño optimizado para dispositivos móviles
-- **Breakpoints adaptativos**: Layout que se ajusta a diferentes tamaños
-- **Touch-friendly**: Botones y controles optimizados para touch
-- **Animaciones performantes**: Uso de `transform-gpu` para fluidez
-
-## 🎨 Diseño UI/UX
-
-### Estilo visual
-- **Tema game show**: Colores vibrantes y gradientes atractivos
-- **Rosco circular**: 26 letras distribuidas en círculo
-- **Feedback inmediato**: Animaciones al cambiar estados
-- **Indicadores claros**: Progress bars y contadores
-
-### Animaciones incluidas
-- **Pulse glow**: Para letra activa
-- **Bounce in**: Al acertar respuesta
-- **Shake**: Al fallar respuesta
-- **Slide transitions**: Entre pantallas
-- **Hover effects**: En todos los elementos interactivos
-
-## 🔧 Configuración y personalización
-
-### Modificar tiempos
-```typescript
-// En /src/mocks/roscos.ts
-export const roscos: Rosco[] = [
-  {
-    id: "rosco-1",
-    title: "Tu Rosco",
-    timeLimitSec: 180, // Cambiar tiempo aquí
-    questions: [...]
-  }
-]
-```
-
-### Agregar nuevos roscos
-1. Añadir nuevo objeto en `roscos.ts`
-2. Crear 26 preguntas con claves A-Z
-3. El resto es automático
-
-### Personalizar estilos
-```css
-/* En /src/app/globals.css */
-.gradient-custom {
-  background: linear-gradient(135deg, #tu-color1, #tu-color2);
-}
-```
-
-## 🚨 Resolución de problemas
-
-### El progreso no se guarda
-- Verificar que localStorage esté habilitado en el navegador
-- Comprobar que no esté en modo incógnito
-
-### Timer no funciona correctamente
-- Asegurarse de que la página tenga foco
-- Verificar que no haya errores en la consola del navegador
-
-### Roscos no cargan
-- Verificar que el ID del rosco existe en `/src/mocks/roscos.ts`
-- Comprobar la URL de la página
-
-### Reset de datos
-Para limpiar completamente todos los datos:
-```javascript
-// En la consola del navegador
-localStorage.removeItem('cv-rosco-storage')
-location.reload()
-```
-
-## 📄 Licencia
-
-Proyecto de demostración. Libre para usar y modificar.
-
----
-
-## 🏁 Demo rápida
-
-1. `npm install && npm run dev`
-2. Visita [http://localhost:3000](http://localhost:3000)
-3. Haz clic en "🚀 Demo Rápida" para probar inmediatamente
-4. Usa los botones de modo demo para navegar rápidamente
-
-¡Disfruta jugando y aprendiendo sobre la Biblia! 📖✨
+Sin base configurada, el panel guarda lo que cargues en `.rosco-datos/prueba.json` (fuera de git) y la contraseña es `prueba`.
