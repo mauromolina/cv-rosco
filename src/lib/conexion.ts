@@ -34,7 +34,11 @@ export type EstadoParaConductor = {
 type Cuerpo = { de: "proyector"; tipo: "estado"; estado: EstadoParaConductor } | { de: "conductor"; tipo: "orden"; orden: Orden };
 export type Mensaje = Cuerpo & { id: string };
 
-export const supabaseConfigurado = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+// Se limpian espacios y saltos de línea: si al pegar la clave en Vercel se cuela un "Enter",
+// la conexión del celular falla sin avisar.
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+const SUPABASE_CLAVE = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+export const supabaseConfigurado = Boolean(SUPABASE_URL && SUPABASE_CLAVE);
 
 /** Código de sala: 4 letras fáciles de dictar (sin I ni O, que se confunden con números). */
 export function codigoNuevo() {
@@ -61,7 +65,7 @@ export function conectar(sala: string | null, alRecibir: (m: Mensaje) => void, a
   if (sala && supabaseConfigurado) {
     void import("@supabase/supabase-js").then(({ createClient }) => {
       if (cerrado) return;
-      const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+      const sb = createClient(SUPABASE_URL, SUPABASE_CLAVE, { auth: { persistSession: false } });
       const ch = sb.channel(`rosco-${sala}`, { config: { broadcast: { self: false } } });
       ch.on("broadcast", { event: "m" }, ({ payload }) => recibir(payload as Mensaje)).subscribe((estado) => alCambiarRed?.(estado === "SUBSCRIBED"));
       canal = ch;
