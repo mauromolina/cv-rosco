@@ -56,6 +56,23 @@ function campana(c: AudioContext, frec: number, inicio: number, vol = 0.18, dur 
   tono(c, frec * 5.4, inicio, dur * 0.25, vol * 0.15);
 }
 
+/** Clic de madera: un golpecito de ruido filtrado, muy corto. */
+function clic(c: AudioContext, frec: number, inicio: number, vol: number) {
+  const s = c.createBufferSource();
+  s.buffer = bufferDeRuido(c);
+  const f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.Q.value = 8;
+  f.frequency.value = frec;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.exponentialRampToValueAtTime(vol, inicio + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.05);
+  s.connect(f).connect(g).connect(c.destination);
+  s.start(inicio);
+  s.stop(inicio + 0.08);
+}
+
 function soplido(c: AudioContext, inicio: number, dur: number, desde: number, hasta: number, vol: number) {
   const s = c.createBufferSource();
   s.buffer = bufferDeRuido(c);
@@ -98,11 +115,28 @@ export const sonidos = {
     if (!c) return;
     soplido(c, c.currentTime, 0.5, 350, 3200, 0.35);
   },
-  /** Tic suave de los últimos 10 segundos. */
-  tic() {
+  /**
+   * El reloj, una vez por segundo (`quedan` = segundos que faltan).
+   * Más de 10: tic-tac de madera, bajito. Últimos 10: pulso con golpe grave y un pitido que sube
+   * de tono y de volumen; en los últimos 5 late dos veces por segundo.
+   */
+  reloj(quedan: number) {
     const c = audio();
     if (!c) return;
-    tono(c, 1900, c.currentTime, 0.05, 0.06, "sine");
+    const t = c.currentTime;
+    if (quedan > 10) {
+      clic(c, quedan % 2 ? 2200 : 1700, t, 0.09);
+      return;
+    }
+    const avance = (10 - quedan) / 9; // 0 con 10 segundos, 1 con 1 segundo
+    const frec = 660 * Math.pow(2, avance); // sube una octava
+    const vol = 0.07 + avance * 0.08;
+    const pulso = (inicio: number, fuerza: number) => {
+      tono(c, 90, inicio, 0.16, 0.32 * fuerza, "sine", 55);
+      tono(c, frec, inicio, 0.12, vol * fuerza, "triangle");
+    };
+    pulso(t, 1);
+    if (quedan <= 5) pulso(t + 0.5, 0.7);
   },
   /** Gong al terminar el tiempo. */
   gong() {

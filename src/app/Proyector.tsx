@@ -262,7 +262,7 @@ export default function Proyector() {
       sonidos.gong();
       actualizar((x) => ({ ...cambiarGrupo(x, id, { ...x.grupos[id], time: 0, isActive: false }), pausado: false }));
     } else {
-      if (t <= 10) sonidos.tic();
+      sonidos.reloj(t);
       actualizar((x) => cambiarGrupo(x, id, { ...x.grupos[id], time: t }));
     }
   });
