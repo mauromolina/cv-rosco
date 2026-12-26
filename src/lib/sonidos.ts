@@ -90,6 +90,107 @@ function soplido(c: AudioContext, inicio: number, dur: number, desde: number, ha
   s.stop(inicio + dur + 0.05);
 }
 
+// ---------- Música de fondo mientras se juega ----------
+// Un colchón suave de acordes (La menor · Fa · Do · Sol, 4 segundos cada uno) con un bajo que late
+// despacio. Va bajito, por debajo del reloj; en los últimos 10 segundos baja más para dejar la tensión.
+const ACORDES = [
+  [220, 261.63, 329.63], // La menor
+  [174.61, 220, 261.63], // Fa
+  [196, 261.63, 329.63], // Do
+  [196, 246.94, 293.66], // Sol
+];
+const DUR_ACORDE = 4;
+const VOL_FONDO = 0.05;
+let fondoSalida: GainNode | null = null;
+let fondoTimer: ReturnType<typeof setTimeout> | null = null;
+let fondoSiguiente = 0;
+let fondoPaso = 0;
+
+function acorde(c: AudioContext, salida: AudioNode, notas: number[], inicio: number) {
+  const fin = inicio + DUR_ACORDE + 1.2; // se pisa un poco con el siguiente
+  const f = c.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(700, inicio);
+  f.frequency.linearRampToValueAtTime(1100, inicio + DUR_ACORDE / 2);
+  f.frequency.linearRampToValueAtTime(700, fin);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.linearRampToValueAtTime(1, inicio + 1);
+  g.gain.setValueAtTime(1, inicio + DUR_ACORDE);
+  g.gain.linearRampToValueAtTime(0.0001, fin);
+  f.connect(g).connect(salida);
+  notas.forEach((n) =>
+    [-6, 6].forEach((cents) => {
+      const o = c.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = n;
+      o.detune.value = cents;
+      const v = c.createGain();
+      v.gain.value = 0.18;
+      o.connect(v).connect(f);
+      o.start(inicio);
+      o.stop(fin + 0.05);
+    }),
+  );
+  // bajo: la nota más grave una octava abajo, latiendo cada 2 segundos
+  for (let k = 0; k < DUR_ACORDE; k += 2) {
+    const o = c.createOscillator();
+    const v = c.createGain();
+    o.type = "sine";
+    o.frequency.value = notas[0] / 2;
+    v.gain.setValueAtTime(0.0001, inicio + k);
+    v.gain.exponentialRampToValueAtTime(0.9, inicio + k + 0.05);
+    v.gain.exponentialRampToValueAtTime(0.0001, inicio + k + 1.6);
+    o.connect(v).connect(salida);
+    o.start(inicio + k);
+    o.stop(inicio + k + 1.7);
+  }
+}
+
+function programarFondo() {
+  const c = ctx;
+  if (!c || !fondoSalida) return;
+  while (fondoSiguiente < c.currentTime + 1.5) {
+    acorde(c, fondoSalida, ACORDES[fondoPaso % ACORDES.length], fondoSiguiente);
+    fondoSiguiente += DUR_ACORDE;
+    fondoPaso++;
+  }
+  fondoTimer = setTimeout(programarFondo, 500);
+}
+
+export const fondo = {
+  /** Arranca la música (si ya suena, solo la vuelve a su volumen normal). */
+  iniciar() {
+    const c = audio();
+    if (!c) return;
+    if (fondoSalida) {
+      fondoSalida.gain.setTargetAtTime(VOL_FONDO, c.currentTime, 0.4);
+      return;
+    }
+    fondoSalida = c.createGain();
+    fondoSalida.gain.setValueAtTime(0.0001, c.currentTime);
+    fondoSalida.gain.setTargetAtTime(VOL_FONDO, c.currentTime, 0.6);
+    fondoSalida.connect(c.destination);
+    fondoSiguiente = c.currentTime + 0.05;
+    fondoPaso = 0;
+    programarFondo();
+  },
+  /** Baja la música para los últimos segundos. */
+  bajar() {
+    if (ctx && fondoSalida) fondoSalida.gain.setTargetAtTime(VOL_FONDO * 0.35, ctx.currentTime, 0.5);
+  },
+  /** La apaga con un fundido corto. */
+  parar() {
+    if (fondoTimer) clearTimeout(fondoTimer);
+    fondoTimer = null;
+    const salida = fondoSalida;
+    fondoSalida = null;
+    if (!ctx || !salida) return;
+    salida.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+    setTimeout(() => salida.disconnect(), 2500);
+  },
+};
+
 export const sonidos = {
   /** Correcta: campanita de vidrio que sube. */
   correcta() {
@@ -128,6 +229,7 @@ export const sonidos = {
       clic(c, quedan % 2 ? 2200 : 1700, t, 0.09);
       return;
     }
+    if (quedan === 10) fondo.bajar();
     const avance = (10 - quedan) / 9; // 0 con 10 segundos, 1 con 1 segundo
     const frec = 660 * Math.pow(2, avance); // sube una octava
     const vol = 0.07 + avance * 0.08;

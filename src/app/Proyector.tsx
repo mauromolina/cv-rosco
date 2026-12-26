@@ -23,7 +23,7 @@ import {
 } from "@/lib/juego";
 import { definicionDe, descargarDefiniciones, elegirDefiniciones, marcarUsadas, type Definicion, type ResultadoDescarga } from "@/lib/definiciones";
 import { codigoNuevo, conectar, type Conexion, type EstadoParaConductor, type Mensaje, type Orden } from "@/lib/conexion";
-import { setSilenciado, silenciado, sonidos } from "@/lib/sonidos";
+import { fondo, setSilenciado, silenciado, sonidos } from "@/lib/sonidos";
 
 type Juego = {
   grupos: Record<number, EstadoGrupo>;
@@ -272,6 +272,17 @@ export default function Proyector() {
     const id = setInterval(tic, 1000);
     return () => clearInterval(id);
   }, [activo, juego.pausado, juego.seleccionado]);
+
+  // Música de fondo: suena solo mientras el reloj corre (ni en pausa, ni silenciado, ni con el ganador).
+  const tiempoActual = juego.grupos[juego.seleccionado].time;
+  const enTension = tiempoActual <= 10;
+  useEffect(() => {
+    if (activo && !juego.pausado && !mudo && !juego.ganador) {
+      fondo.iniciar();
+      if (enTension) fondo.bajar();
+    } else fondo.parar();
+  }, [activo, juego.pausado, mudo, juego.ganador, enTension]);
+  useEffect(() => () => fondo.parar(), []);
 
   // ---------- Guardar en esta compu ----------
   useEffect(() => localStorage.setItem("rosco-game-state", JSON.stringify(juego.grupos)), [juego.grupos]);
